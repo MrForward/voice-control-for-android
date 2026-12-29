@@ -61,6 +61,9 @@ public final class Command {
                 + "(?: from (?:my |the )?(?:gallery|photos|library))?|(?:open )?gallery"))
             return new Command("pick", "");
 
+        if (s.matches("(?:(?:make it|apply|add|switch to) )?(?:gr[ae]yscale|monochrome|black and white)"))
+            return new Command("effect", "mono");
+
         String effect = "(?:sun ?glasses|glasses|mo?ustaches?)";
         if (s.matches("(?:remove|clear|undo|reset)(?: (?:the |all )?(?:effects?|edits?|"
                 + effect + "|that))?|(?:show |restore |go back to )?(?:the )?original(?: photo)?"))

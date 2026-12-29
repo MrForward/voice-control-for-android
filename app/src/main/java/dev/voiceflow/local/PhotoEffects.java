@@ -2,6 +2,8 @@ package dev.voiceflow.local;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -20,8 +22,17 @@ public final class PhotoEffects {
             throw new IllegalArgumentException("Take or choose a photo first.");
         }
         if ("none".equals(effect)) return original;
+        if ("mono".equals(effect)) {
+            Bitmap result = Bitmap.createBitmap(original.getWidth(), original.getHeight(), Bitmap.Config.ARGB_8888);
+            ColorMatrix matrix = new ColorMatrix();
+            matrix.setSaturation(0);
+            Paint paint = new Paint();
+            paint.setColorFilter(new ColorMatrixColorFilter(matrix));
+            new Canvas(result).drawBitmap(original, null, new Rect(0, 0, result.getWidth(), result.getHeight()), paint);
+            return result;
+        }
         if (!"glasses".equals(effect) && !"moustache".equals(effect)) {
-            throw new IllegalArgumentException("Choose glasses, moustache or none.");
+            throw new IllegalArgumentException("Choose glasses, moustache, mono or none.");
         }
 
         int width = original.getWidth();

@@ -24,6 +24,7 @@ public final class MainActivity extends Activity {
     private int generation;
     private Bitmap original, current;
     private String effect="none", nextEffect="none", nextCaption="";
+    private boolean nextReview;
     private File capture;
     private LinearLayout body, saved;
     private TextView status;
@@ -77,7 +78,7 @@ public final class MainActivity extends Activity {
         body.setFocusableInTouchMode(true); body.requestFocus();
         text("▂▅▃▇▅   VOICE CONTROL",13,GREEN,12);
         text("What’s next?",34,INK,16);
-        status=text("Try “Open Maps” or “Timer 3 minutes”.",15,MUTED,5);
+        status=text("Try “Draft a post about DevFest and review”.",15,MUTED,5);
         query=field("Type a command");
         query.setSingleLine(); query.setImeOptions(EditorInfo.IME_ACTION_GO);
         query.setOnEditorActionListener((v,id,event)->{
@@ -98,8 +99,10 @@ public final class MainActivity extends Activity {
         LinearLayout edits=line();
         button(edits,"Glasses",false,()->edit("glasses"));
         button(edits,"Moustache",false,()->edit("moustache"));
-        button(edits,"Original",false,()->edit("none"));
-        caption=field("Caption or “Draft a post about DevFest” above");
+        LinearLayout colors=line();
+        button(colors,"Black & white",false,()->edit("mono"));
+        button(colors,"Original",false,()->edit("none"));
+        caption=field("Write a caption or use {event} in a routine");
         caption.setMinLines(2);
         LinearLayout finish=line();
         button(finish,"Save routine",false,()->save(""));
@@ -113,18 +116,26 @@ public final class MainActivity extends Activity {
         listRoutines();
         text("Speak uses your phone’s speech provider, which may process audio online. Typed commands and photo effects run locally.",14,MUTED,22);
         setContentView(scroll);
-        if(state!=null && state.getString("capture")!=null) capture=new File(state.getString("capture"));
+        if(state!=null){
+            if(state.getString("capture")!=null) capture=new File(state.getString("capture"));
+            nextCaption=state.getString("nextCaption","");
+            nextEffect=state.getString("nextEffect","none");
+            nextReview=state.getBoolean("nextReview");
+        }
         File[] old=photos().listFiles();
         if(old!=null) for(File f:old) if(f.lastModified()<System.currentTimeMillis()-86400000L) f.delete();
     }
 
     private void stop(){
-        generation++; nextEffect="none"; nextCaption="";
+        generation++; nextEffect="none"; nextCaption=""; nextReview=false;
         status.setText("Stopped pending edits. Your current draft is unchanged.");
     }
     @Override protected void onDestroy(){ generation++; worker.shutdownNow(); super.onDestroy(); }
     @Override protected void onSaveInstanceState(Bundle out){
         if(capture!=null) out.putString("capture",capture.getPath());
+        out.putString("nextCaption",nextCaption);
+        out.putString("nextEffect",nextEffect);
+        out.putBoolean("nextReview",nextReview);
         super.onSaveInstanceState(out);
     }
     private void submit(){
@@ -132,14 +143,16 @@ public final class MainActivity extends Activity {
         query.clearFocus();
         ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(query.getWindowToken(),0);
+        PhotoPlan plan=PhotoPlan.parse(raw);
+        if(plan!=null){execute(plan);return;}
         Command c=Command.parse(raw);
         switch(c.action){
             case "selfie": source(true); break;
             case "pick": source(false); break;
             case "effect": edit(c.value); break;
             case "draft":
-                String event=c.value.isEmpty()?"today":c.value;
-                caption.setText("A moment from "+event+". What would you build with this crew?");
+                generation++;
+                caption.setText(draftFor(c.value));
                 status.setText("Caption ready. Edit it below."); break;
             case "review": case "share": review(); break;
             case "save": save(c.value); break;
@@ -151,7 +164,29 @@ public final class MainActivity extends Activity {
             case "search":
                 launch(new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY,c.value),0); break;
             case "open": openApp(c.value); break;
-            default: status.setText("Try one command, like “Take a selfie” or “Add glasses”.");
+            default: status.setText("Try “Take a selfie then grayscale” or “Open Maps”.");
+        }
+    }
+    private String draftFor(String event){
+        return "A moment from "+(event.isEmpty()?"today":event)+". What would you build with this crew?";
+    }
+    private void execute(PhotoPlan plan){
+        generation++;
+        boolean fresh=!plan.source.equals("current");
+        String words=plan.event==null ? (fresh?"":caption.getText().toString()) : draftFor(plan.event);
+        if(fresh){
+            nextCaption=words;
+            nextEffect=plan.effect.equals("keep")?"none":plan.effect;
+            nextReview=plan.review;
+            choose(plan.source.equals("selfie"));
+            return;
+        }
+        if(!plan.effect.equals("keep")){
+            edit(plan.effect,words,plan.review);
+        }else{
+            caption.setText(words);
+            status.setText("Caption ready. Edit it below.");
+            if(plan.review)review();
         }
     }
     private void openApp(String name){
@@ -182,7 +217,7 @@ public final class MainActivity extends Activity {
     }
     private File photos(){ File dir=new File(getCacheDir(),"photos"); dir.mkdirs(); return dir; }
     private Uri uri(File f){return FileProvider.getUriForFile(this,getPackageName()+".files",f);}
-    private void source(boolean camera){ nextEffect="none"; nextCaption=""; choose(camera); }
+    private void source(boolean camera){ nextEffect="none"; nextCaption=""; nextReview=false; choose(camera); }
     private void choose(boolean camera){
         generation++;
         if(!camera){
@@ -209,6 +244,8 @@ public final class MainActivity extends Activity {
         if(u==null){status.setText("Choose a photo again.");return;}
         int ticket=++generation;
         String preset=nextEffect, draft=nextCaption;
+        boolean showReview=nextReview;
+        nextReview=false; nextCaption=""; nextEffect="none";
         status.setText("Loading photo…");
         worker.execute(()->{
             try{
@@ -223,12 +260,14 @@ public final class MainActivity extends Activity {
                     original=current=b; effect="none"; caption.setText(draft);
                     preview.setImageBitmap(b); preview.setVisibility(View.VISIBLE);
                     status.setText("Photo ready. Try “Add glasses”.");
-                    if(!preset.equals("none"))edit(preset);
+                    if(!preset.equals("none"))edit(preset,null,showReview);
+                    else if(showReview)review();
                 });
             }catch(Exception e){runOnUiThread(()->{if(ticket==generation)status.setText("Cannot read that image. Choose another.");});}
         });
     }
-    private void edit(String requested){
+    private void edit(String requested){edit(requested,null,false);}
+    private void edit(String requested,String words,boolean showReview){
         if(original==null){status.setText("Take or choose a photo first.");return;}
         Bitmap input=original;
         int ticket=++generation;
@@ -239,7 +278,10 @@ public final class MainActivity extends Activity {
                 runOnUiThread(()->{
                     if(ticket!=generation)return;
                     effect=requested; current=result; preview.setImageBitmap(result);
-                    status.setText(requested.equals("none")?"Original restored.":"Check the effect on each face.");
+                    if(words!=null)caption.setText(words);
+                    status.setText(requested.equals("none")?"Original restored.":requested.equals("mono")?
+                            "Black & white applied.":"Check the effect on each face.");
+                    if(showReview)review();
                 });
             }catch(Exception e){runOnUiThread(()->{if(ticket==generation)status.setText("No usable face. Try a bright, front-facing photo.");});}
         });
@@ -276,18 +318,42 @@ public final class MainActivity extends Activity {
         if(n==null){status.setText("No saved routine with that name.");return;}
         String[] parts=routines.getString(n,"none\n").split("\n",2);
         EditText event=new EditText(this); event.setHint("Event name");
-        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(n)
-            .setMessage("Effect • "+parts[0]+"\n"+parts[1]+"\n\nChoose a new photo to replace your draft.");
-        if(parts[1].contains("{event}"))dialog.setView(event);
-        dialog.setItems(new String[]{"Take selfie","Choose photo","Delete routine"},(d,i)->{
-            if(i==2){
-                new AlertDialog.Builder(this).setTitle("Delete "+n+"?").setNegativeButton("Cancel",null)
-                    .setPositiveButton("Delete",(a,b)->{ routines.edit().remove(n).apply(); listRoutines(); }).show();
-            }else{
-                nextEffect=parts[0]; nextCaption=parts[1].replace("{event}",event.getText().toString());
-                choose(i==0);
-            }
-        }).setNegativeButton("Cancel",null).show();
+        LinearLayout options=new LinearLayout(this);
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.setPadding(dp(22),dp(8),dp(22),dp(12));
+        TextView summary=new TextView(this);
+        summary.setText("Effect • "+parts[0]+"\n"+parts[1]);
+        summary.setMaxLines(4);
+        add(options,summary,-2,0);
+        boolean ask=parts[1].contains("{event}");
+        if(ask)add(options,event,-2,6);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(n)
+            .setView(options).setNegativeButton("Cancel",null)
+            .setNeutralButton("Delete",(d,w)->new AlertDialog.Builder(this).setTitle("Delete "+n+"?")
+                .setNegativeButton("Cancel",null).setPositiveButton("Delete",(a,b)->{
+                    routines.edit().remove(n).apply(); listRoutines(); status.setText("Routine deleted.");
+                }).show()).create();
+        String[] titles={"Take selfie","Choose photo","Use caption only"};
+        for(int i=0;i<titles.length;i++){
+            final int action=i;
+            if(action==2 && parts[1].trim().isEmpty())continue;
+            button(options,titles[i],action==0,()->{
+                String value=event.getText().toString().trim();
+                if(ask && value.isEmpty()){event.setError("Enter an event name.");return;}
+                dialog.dismiss();
+                String words=parts[1].replace("{event}",value);
+                if(action==2){
+                    stop();
+                    original=current=null; effect="none";
+                    preview.setImageDrawable(null); preview.setVisibility(View.GONE);
+                    caption.setText(words); status.setText("Caption restored. No photo attached.");
+                }else{
+                    nextEffect=parts[0]; nextCaption=words; nextReview=false;
+                    choose(action==0);
+                }
+            });
+        }
+        dialog.show();
     }
     private void review(){
         generation++;

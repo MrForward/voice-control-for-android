@@ -13,9 +13,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Command tests
-        run: |
-          javac -d build/tests app/src/main/java/dev/voiceflow/local/Command.java tests/CommandTest.java
-          java -ea -cp build/tests dev.voiceflow.local.CommandTest
+        run: bash tests/check.sh
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v6
