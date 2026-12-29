@@ -1,0 +1,19 @@
+[req]
+distinguished_name = fixture_subject
+prompt = no
+
+[fixture_subject]
+CN = Disposable Android test CA
+
+[ca_extensions]
+basicConstraints = critical,CA:true,pathlen:0
+keyUsage = critical,keyCertSign,cRLSign
+subjectKeyIdentifier = hash
+
+[server_extensions]
+basicConstraints = critical,CA:false
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:localhost
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid

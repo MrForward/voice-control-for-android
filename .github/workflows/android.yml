@@ -15,10 +15,11 @@ jobs:
       - name: Command tests
         run: bash tests/check.sh
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew assembleDebug --stacktrace
+      - run: bash tests/ai/prepare.sh
+      - run: ./gradlew -PaiFixture assembleDebug --stacktrace
       - uses: actions/upload-artifact@v6
         with:
-          name: VoiceControl
+          name: VoiceControl-debug-test-only
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Enable KVM
@@ -31,6 +32,7 @@ jobs:
           script: |
             bash tests/smoke.sh
             bash tests/camera/build.sh
+            bash tests/ai/android.sh
             bash tests/navigation.sh
       - uses: actions/upload-artifact@v6
         if: always()

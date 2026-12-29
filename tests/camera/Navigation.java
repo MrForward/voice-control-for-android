@@ -11,9 +11,42 @@ import java.util.*;
 /** Only runs in a disposable emulator. Leave the service running while inspecting the app. */
 public final class Navigation extends Instrumentation {
     private UiAutomation ui;
+    private boolean ai;
+    private void type(int index,String text){
+        ArrayDeque<AccessibilityNodeInfo> q=new ArrayDeque<>();
+        q.add(ui.getRootInActiveWindow());
+        while(!q.isEmpty()){
+            AccessibilityNodeInfo n=q.remove();
+            if(n.isEditable() && index--==0){
+                Bundle arg=new Bundle();
+                arg.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,text);
+                if(!n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,arg))throw new AssertionError("Cannot fill field");
+                SystemClock.sleep(250);return;
+            }
+            for(int i=0;i<n.getChildCount();i++){
+                AccessibilityNodeInfo c=n.getChild(i);if(c!=null)q.add(c);
+            }
+        }
+        throw new AssertionError("Missing edit field");
+    }
+    private void ask(String question){
+        tap("Ask AI");
+        find("Send");type(0,question);tap("Send");
+    }
+    private void aiTest(){
+        tap("Ask AI");
+        find("Bring your own AI");
+        type(0,"https://localhost:8443/v1");type(1,"demo");type(2,"fakekey");
+        tap("Continue");find("Send");type(0,"tea break");tap("Send");
+        find("Suggested command");tap("Load command");find("timer 5 minutes");
+        ask("team day");tap("Use caption");find("What a team");
+        ask("bad task");find("No action taken");tap("Close");find("timer 5 minutes");
+        ask("hello");find("Ready");tap("Close");
+        tap("Ask AI");tap("Disconnect");tap("Ask AI");find("Bring your own AI");tap("Cancel");
+    }
     private static final String APP="io.github.mrforward.voicecontrol";
     private static final String FIX="dev.fixture.camera";
-    @Override public void onCreate(Bundle args){super.onCreate(args);start();}
+    @Override public void onCreate(Bundle args){super.onCreate(args);ai=args!=null && "true".equals(args.getString("ai"));start();}
     private void log(String value){
         Bundle result=new Bundle();result.putString("stream",value+"\n");sendStatus(1,result);
     }
@@ -69,6 +102,11 @@ public final class Navigation extends Instrumentation {
         try{
             ui=getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
             launch(APP,"dev.voiceflow.local.MainActivity");
+            if(ai){
+                aiTest();
+                result.putString("stream","PASS AI provider, review, caption, rejection and disconnect\n");
+                finish(Activity.RESULT_OK,result);return;
+            }
             tap("~Screen controls");
             tap("Start session");
             launch(FIX,FIX+".Page");

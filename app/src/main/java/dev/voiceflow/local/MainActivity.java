@@ -26,6 +26,7 @@ public final class MainActivity extends Activity {
     private String effect="none", nextEffect="none", nextCaption="";
     private boolean nextReview;
     private File capture;
+    private AiPanel ai;
     private LinearLayout body, saved;
     private TextView status;
     private EditText query, caption;
@@ -90,7 +91,9 @@ public final class MainActivity extends Activity {
         button(actions,"Speak",true,this::listen);
         button(actions,"Run",false,this::submit);
         button(actions,"Stop",false,this::stop);
-        button(body,"Screen controls   ↗",false,this::screenSetup);
+        LinearLayout modes=line();
+        button(modes,"Screen controls",false,this::screenSetup);
+        button(modes,"Ask AI",false,()->ai.open());
         text("PHOTO ROUTINE",12,GREEN,20);
         LinearLayout sources=line();
         button(sources,"Take selfie",false,()->source(true));
@@ -105,6 +108,7 @@ public final class MainActivity extends Activity {
         button(colors,"Original",false,()->edit("none"));
         caption=field("Write a caption or use {event} in a routine");
         caption.setMinLines(2);
+        ai=new AiPanel(this,query,caption);
         LinearLayout finish=line();
         button(finish,"Save routine",false,()->save(""));
         button(finish,"Review draft",true,this::review);
@@ -152,7 +156,7 @@ public final class MainActivity extends Activity {
         generation++; nextEffect="none"; nextCaption=""; nextReview=false;
         status.setText("Stopped pending edits. Your current draft is unchanged.");
     }
-    @Override protected void onDestroy(){ generation++; worker.shutdownNow(); super.onDestroy(); }
+    @Override protected void onDestroy(){ ai.close(); generation++; worker.shutdownNow(); super.onDestroy(); }
     @Override protected void onSaveInstanceState(Bundle out){
         if(capture!=null) out.putString("capture",capture.getPath());
         out.putString("nextCaption",nextCaption);
@@ -186,7 +190,7 @@ public final class MainActivity extends Activity {
             case "search":
                 launch(new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY,c.value),0); break;
             case "open": openApp(c.value); break;
-            default: status.setText("Try “Take a selfie then grayscale” or “Open Maps”.");
+            default: status.setText("Try “Open Maps” or tap Ask AI to interpret your request.");
         }
     }
     private String draftFor(String event){

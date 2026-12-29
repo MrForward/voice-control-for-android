@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- This resource set is only included with -PaiFixture in the debug variant. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">localhost</domain>
+        <trust-anchors>
+            <certificates src="@raw/fixture_ca"/>
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

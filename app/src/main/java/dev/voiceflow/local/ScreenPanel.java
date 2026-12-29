@@ -13,6 +13,7 @@ import java.util.*;
 
 /** The panel is private to the service. A transcript never executes without Run. */
 public final class ScreenPanel extends Activity {
+    private AiPanel ai;
     private ScreenService service;
     private int id;
     private LinearLayout body;
@@ -65,8 +66,9 @@ public final class ScreenPanel extends Activity {
             submit();return true;
         });
         body.addView(input,-1,dp(52));
+        ai=new AiPanel(this,input,null);
         LinearLayout voice=row();
-        button(voice,"Speak",true,this::speak);button(voice,"Run",false,this::submit);
+        button(voice,"Speak",true,this::speak);button(voice,"Run",false,this::submit);button(voice,"Ask AI",false,ai::open);
         LinearLayout nav=row();
         button(nav,"Scroll up",false,()->done("up",""));
         button(nav,"Scroll down",false,()->done("down",""));
@@ -109,6 +111,7 @@ public final class ScreenPanel extends Activity {
         if(service!=null)service.close(id,action,label);
     }
     @Override public void onDestroy(){
+        if(ai!=null)ai.close();
         if(!submitted && !isChangingConfigurations() && service!=null && service.panel==this)service.close(id,"","");
         super.onDestroy();
     }
