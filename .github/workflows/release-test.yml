@@ -16,10 +16,10 @@ jobs:
         run: |
           mkdir -p build
           base=https://github.com/MrForward/voice-control-for-android/releases/download
-          curl -fLsS --retry 3 "$base/v0.1.0/Voice-Control-for-Android-0.1.0.apk" -o build/old.apk
-          curl -fLsS --retry 3 "$base/v0.2.0/Voice-Control-for-Android-0.2.0.apk" -o build/new.apk
-          echo '031f8e0015657d0085cb308b64b423b30ab1cb666e3d8dd139aa2699be80e68c  build/old.apk' | sha256sum -c -
-          echo 'bdd58a7000fe449d6a996b7815b0716f700931da7dc792215ca8669f21c9954c  build/new.apk' | sha256sum -c -
+          curl -fLsS --retry 3 "$base/v0.2.0/Voice-Control-for-Android-0.2.0.apk" -o build/old.apk
+          curl -fLsS --retry 3 "$base/v0.3.0/Voice-Control-for-Android-0.3.0.apk" -o build/new.apk
+          echo 'bdd58a7000fe449d6a996b7815b0716f700931da7dc792215ca8669f21c9954c  build/old.apk' | sha256sum -c -
+          echo '03d535c1c76f39a681f20103d081214e80bbe50136a4e014c645d4e2fd44d62e  build/new.apk' | sha256sum -c -
           bash tests/camera/build.sh
           sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -28,7 +28,9 @@ jobs:
           arch: x86_64
           target: default
           profile: pixel_4
-          script: python3 -u tests/release.py
+          script: |
+            python3 -u tests/release.py
+            bash tests/navigation.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
