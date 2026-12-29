@@ -90,7 +90,8 @@ public final class MainActivity extends Activity {
         button(actions,"Speak",true,this::listen);
         button(actions,"Run",false,this::submit);
         button(actions,"Stop",false,this::stop);
-        text("PHOTO ROUTINE",12,GREEN,24);
+        button(body,"Screen controls   ↗",false,this::screenSetup);
+        text("PHOTO ROUTINE",12,GREEN,20);
         LinearLayout sources=line();
         button(sources,"Take selfie",false,()->source(true));
         button(sources,"Choose photo",false,()->source(false));
@@ -126,7 +127,28 @@ public final class MainActivity extends Activity {
         if(old!=null) for(File f:old) if(f.lastModified()<System.currentTimeMillis()-86400000L) f.delete();
     }
 
+    private void screenSetup(){
+        ScreenService service=ScreenService.connected;
+        boolean running=service!=null && service.running();
+        AlertDialog.Builder prompt=new AlertDialog.Builder(this)
+            .setTitle(running?"Screen controls are on":"Control another app")
+            .setMessage("Optional Android Accessibility access lets Voice Control read window contents and navigate other apps. Tap the floating button to inspect visible control labels. Scroll, go back or find a label one step at a time.\n\nLabels stay in memory on this phone. No screenshots or automatic taps. Speech uses Android’s provider and may go online.\n\nSessions end after 10 minutes or when you tap End session. Turn the service off in Accessibility settings to revoke access.")
+            .setNegativeButton("Cancel",null);
+        if(service==null){
+            prompt.setPositiveButton("Accessibility settings",(d,w)->
+                launch(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),0));
+            status.setText("Enable Voice Control screen controls, then return here to start.");
+        }else{
+            prompt.setNeutralButton("Settings",(d,w)->launch(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),0));
+            prompt.setPositiveButton(running?"End session":"Start session",(d,w)->{
+                if(running){ service.end(); status.setText("Screen controls stopped."); }
+                else status.setText(service.begin()?"Open another app and tap the floating button.":"Unable to start. Check Accessibility settings.");
+            });
+        }
+        prompt.show();
+    }
     private void stop(){
+        if(ScreenService.connected!=null)ScreenService.connected.end();
         generation++; nextEffect="none"; nextCaption=""; nextReview=false;
         status.setText("Stopped pending edits. Your current draft is unchanged.");
     }

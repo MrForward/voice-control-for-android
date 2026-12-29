@@ -1,0 +1,3 @@
+<resources>
+    <string name="service_explanation">Optional screen controls. Start a session in Voice Control, then tap the floating button to inspect visible controls and navigate one step at a time. No screenshots, recording or automatic clicks. Stop ends the session. Turn this service off here to revoke access.</string>
+</resources>

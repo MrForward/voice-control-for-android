@@ -28,7 +28,10 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_6
-          script: bash tests/smoke.sh
+          script: |
+            bash tests/smoke.sh
+            bash tests/camera/build.sh
+            bash tests/navigation.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:

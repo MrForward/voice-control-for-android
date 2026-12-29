@@ -6,7 +6,7 @@ sdk="${ANDROID_HOME:?Set ANDROID_HOME to the Android SDK root}"
 export PATH="$JAVA_HOME/bin:$sdk/build-tools/35.0.0:$PATH"
 platform="$sdk/platforms/android-35/android.jar"
 mkdir -p build/classes
-javac --release 17 -cp "$platform" -d build/classes Capture.java Speech.java Verify.java
+javac --release 17 -cp "$platform" -d build/classes Capture.java Speech.java Verify.java Page.java Navigation.java
 d8 --min-api 28 --lib "$platform" --output build build/classes/dev/fixture/camera/*.class
 aapt package -f -M AndroidManifest.xml -I "$platform" -F build/raw.apk
 cd build

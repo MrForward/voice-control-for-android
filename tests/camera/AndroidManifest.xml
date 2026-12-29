@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.fixture.camera" android:versionCode="1" android:versionName="1">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <instrumentation android:name=".Navigation" android:targetPackage="dev.fixture.camera"/>
     <application android:label="Test Camera" android:allowBackup="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".Page" android:exported="true" android:label="Test Page"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
         <activity android:name=".Capture" android:exported="true">
             <intent-filter>
                 <action android:name="android.media.action.IMAGE_CAPTURE"/>
