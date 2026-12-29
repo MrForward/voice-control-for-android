@@ -5,7 +5,6 @@ adb shell settings put secure show_ime_with_hard_keyboard 0
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n io.github.mrforward.voicecontrol/dev.voiceflow.local.MainActivity
 sleep 3
-adb exec-out screencap -p > build/screens/home.png
 dump() {
   sleep 1
   adb shell uiautomator dump /sdcard/window.xml
@@ -27,6 +26,16 @@ PY
   adb shell input tap "$x" "$y"
   sleep 1
 }
+# A cold boot on a busy runner can leave the launcher ANR over our app.
+# Only handle that exact system dialog. Any app ANR must still fail the test.
+dump
+if grep -Fq "Quickstep isn't responding" build/screens/window.xml; then
+  tap "Wait"
+  sleep 5
+  dump
+fi
+grep -q 'Type a command' build/screens/window.xml
+adb exec-out screencap -p > build/screens/home.png
 tap input
 adb shell input text draft%sa%spost%sabout%sdevfest
 tap Run
