@@ -2,11 +2,29 @@
 
 ![Give everyone sunglasses. A voice command to edit a group photo.](docs/voice-control.svg)
 
-**[Download the Android APK](https://github.com/MrForward/voice-control-for-android/releases/download/v0.2.0/Voice-Control-for-Android-0.2.0.apk)** · [Release notes and checksum](https://github.com/MrForward/voice-control-for-android/releases/tag/v0.2.0) · [Build it yourself](#build-from-source)
+**[Download the Android APK](https://github.com/MrForward/voice-control-for-android/releases/download/v0.3.0/Voice-Control-for-Android-0.3.0.apk)** · [Release notes and checksum](https://github.com/MrForward/voice-control-for-android/releases/tag/v0.3.0) · [Build it yourself](#build-from-source)
 
-An open-source Android voice assistant for everyday phone shortcuts. Open an app, start a timer or turn a group selfie into a shareable draft. Save your favorite edit as a voice command and run it again with a different photo.
+An open-source Android voice assistant. Find a button on the screen, scroll a page by voice or turn a group selfie into a shareable draft. Use the floating controls in another app or keep Accessibility off and use shortcuts from the home screen.
 
-**Android 9+ · No API key · No account · No Accessibility Service · Apache 2.0**
+**Android 9+ · No API key · No account · Optional screen controls · Apache 2.0**
+
+## Use voice controls inside another app
+
+Tap **Screen controls** on the home screen. Read the access disclosure. If you want this feature, enable **Voice Control screen controls** in Android Accessibility settings. Return to the app, open **Screen controls** again and tap **Start session**. If your phone restricts sideloaded services, the other features work with the service off.
+
+Switch to another app and tap the floating **Voice** button. Long-press it to switch sides. Use the navigation buttons or speak or type a command, then tap **Run**.
+
+| Screen command | What to expect |
+| --- | --- |
+| “What can I tap?” | See up to eight visible button labels. |
+| “Find Blueberry” | Outlines a unique exact match for about two seconds. You tap the actual button. |
+| “Scroll down” or “Scroll up” | Requests one scroll when the screen has a single visible scrollable region. |
+| “Go back” | Requests Android Back once. |
+| “Stop” | Ends the session and removes the floating button. |
+
+**Dismiss** closes the panel. **End session** removes the floating control. Sessions last up to ten minutes. To revoke access, disable the service in Android settings.
+
+The panel reads the accessibility tree when you open it and rechecks the app and window before acting. Some apps expose few labels. The panel skips this app and common Android settings, permission controller and system UI packages. Device-specific screens may differ. If a label is missing or ambiguous, use the app directly. This feature neither sees video nor operates arbitrary apps autonomously.
 
 ## One request, four steps
 
@@ -14,7 +32,7 @@ An open-source Android voice assistant for everyday phone shortcuts. Open an app
 
 Confirm the words, press the shutter and check the black-and-white photo and caption together. Choose **Cancel** to keep editing or **Choose app** to open Android sharing. The command never posts on its own.
 
-On v0.1.0 already? Install the new signed APK over the old version to keep your routines.
+On v0.2.0 already? Install the new signed APK over the old version to keep your routines.
 
 ## Try a command
 
@@ -53,9 +71,11 @@ A routine stores the effect and caption, never the previous image or approval. T
 You still tap to start speech recognition, confirm the transcript and finish actions in other apps. The photo routine saves repeated editing steps. Photo runs start with a new picture. A text-only routine can skip the camera entirely.
 
 
-The local English parser supports up to four photo steps in order — source, effect, caption and review. Join them with “and” or “then”. You can omit a step. Use separate commands for launches, web searches and timers. It cannot navigate arbitrary apps, tag accounts, listen continuously or publish automatically. Stop discards pending in-app work. It cannot recall a handoff to another app. Android’s face detector can miss people or misplace effects. Use Original to undo.
+The local English parser supports up to four photo steps in order — source, effect, caption and review. Join them with “and” or “then”. You can omit a step. Use separate commands for launches, web searches and timers. The assistant cannot tag accounts, listen continuously or publish automatically. Stop discards pending in-app work. It cannot recall a handoff to another app. Android’s face detector can miss people or misplace effects. Use Original to undo.
 
 ## Privacy
+
+Screen controls are off by default. Android Accessibility grants broad access to window contents. The service skips nodes marked as passwords or editable and does not log or upload screen labels. Other apps can still expose sensitive text in ordinary labels. Use the feature only on screens you are comfortable inspecting. The panel blocks screenshots and the service does not capture screen images. Ending a session does not revoke Android's permission.
 
 The app declares no internet, microphone, camera or broad storage permission. Android’s speech provider can process audio online even when offline recognition is preferred. Use typing to skip that provider. Camera, web search and share targets follow their own privacy policies.
 
@@ -80,11 +100,15 @@ bash tests/check.sh
 
 ## How we test releases
 
-[See the 0.2.0 test results and screenshots](docs/verification/README.md).
+[Android 15 source build](https://github.com/MrForward/voice-control-for-android/actions/runs/52606272221) and [Android 10 signed upgrade](https://github.com/MrForward/voice-control-for-android/actions/runs/52607017653) passed for v0.3.0. Both emulator runs exercised navigation in a separate test app. Speech and camera inputs were simulated. Physical device behavior remains unverified.
+
+[See the earlier 0.2.0 test results and screenshots](docs/verification/README.md).
+
+The [screen test](tests/camera/Navigation.java) uses a separate Android app and a fixed speech result. It checks visible controls, scrolling, dismissal and manual interaction.
 
 The [Android workflow](.github/workflows/android.yml) builds the source and checks draft creation, review, cancellation and saving on an Android 15 emulator.
 
-The [signed upgrade workflow](.github/workflows/release-test.yml) runs on a disposable Android 10 emulator. It downloads both signed APKs, checks their SHA-256 hashes and installs the update over a saved v0.1.0 routine. A separate [test app](tests/camera) supplies a fixed speech transcript and a four-color camera image. The receiver checks the shared caption, JPEG format, dimensions and grayscale pixels. These test activities are excluded from the production APK. This test covers Android handoffs. Real speech accuracy, physical cameras and third-party posting need device-specific checks.
+The [signed upgrade workflow](.github/workflows/release-test.yml) runs on a disposable Android 10 emulator. It downloads both signed APKs, checks their SHA-256 hashes and installs the update over a saved v0.2.0 routine. A separate [test app](tests/camera) supplies a fixed speech transcript and a four-color camera image. The receiver checks the shared caption, JPEG format, dimensions and grayscale pixels. These test activities are excluded from the production APK. This test covers Android handoffs. Real speech accuracy, physical cameras and third-party posting need device-specific checks.
 
 ## Contribute
 
