@@ -2,11 +2,19 @@
 
 ![Give everyone sunglasses. A voice command to edit a group photo.](docs/voice-control.svg)
 
-**[Download the Android APK](https://github.com/MrForward/voice-control-for-android/releases/download/v0.1.0/Voice-Control-for-Android-0.1.0.apk)** · [Release notes and checksum](https://github.com/MrForward/voice-control-for-android/releases/tag/v0.1.0) · [Build it yourself](#build-from-source)
+**[Download the Android APK](https://github.com/MrForward/voice-control-for-android/releases/download/v0.2.0/Voice-Control-for-Android-0.2.0.apk)** · [Release notes and checksum](https://github.com/MrForward/voice-control-for-android/releases/tag/v0.2.0) · [Build it yourself](#build-from-source)
 
 An open-source Android voice assistant for everyday phone shortcuts. Open an app, start a timer or turn a group selfie into a shareable draft. Save your favorite edit as a voice command and run it again with a different photo.
 
 **Android 9+ · No API key · No account · No Accessibility Service · Apache 2.0**
+
+## One request, four steps
+
+> Take a selfie then grayscale then draft a post about DevFest and review.
+
+Confirm the words, press the shutter and check the black-and-white photo and caption together. Choose **Cancel** to keep editing or **Choose app** to open Android sharing. The command never posts on its own.
+
+On v0.1.0 already? Install the new signed APK over the old version to keep your routines.
 
 ## Try a command
 
@@ -18,6 +26,8 @@ Install the signed APK on a phone running Android 9 or newer. Tap **Speak**, che
 | Set a timer for five minutes | Hands the duration to your clock app |
 | Search for local events | Sends your query to Android’s search handler |
 | Take a selfie | Opens the camera. Switch lenses if needed and press the shutter |
+| Choose a photo and make it black and white | Opens the picker and edits the selected image locally |
+| Add glasses then review | Opens review after applying the effect to your current photo |
 | Give everyone moustaches | Draws an effect on detected faces locally |
 | Actually, make it sunglasses | Applies the new effect to the original image |
 | Draft a post about DevFest | Fills an editable caption from a template |
@@ -36,14 +46,14 @@ Install the signed APK on a phone running Android 9 or newer. Tap **Speak**, che
 3. Type **Run Meetup**, enter the next event name and choose a new photo.
 4. Check the preview and tap **Review draft**. Use **Copy text** if your destination ignores shared captions.
 
-A routine stores the effect and caption, never the previous image or approval. Tap a saved routine to delete it.
+A routine stores the effect and caption, never the previous image or approval. Tap a saved routine to replay or delete it. **Use caption only** restores the saved text and clears the current photo.
 
 ## Can I control my phone entirely by voice?
 
-You still tap to start speech recognition, confirm the transcript and finish actions in other apps. The photo routine saves repeated editing steps. Each run starts with a new picture and ends with your review.
+You still tap to start speech recognition, confirm the transcript and finish actions in other apps. The photo routine saves repeated editing steps. Photo runs start with a new picture. A text-only routine can skip the camera entirely.
 
 
-This preview recognizes one English command at a time using local rules. It cannot navigate arbitrary apps, tag accounts, listen continuously or publish automatically. Stop discards pending in-app work. It cannot recall a handoff to another app. Android’s face detector can miss people or misplace effects. Use Original to undo.
+The local English parser supports up to four photo steps in order — source, effect, caption and review. Join them with “and” or “then”. You can omit a step. Use separate commands for launches, web searches and timers. It cannot navigate arbitrary apps, tag accounts, listen continuously or publish automatically. Stop discards pending in-app work. It cannot recall a handoff to another app. Android’s face detector can miss people or misplace effects. Use Original to undo.
 
 ## Privacy
 
@@ -65,9 +75,16 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Run the parser checks with just a JDK.
 
 ```sh
-javac -d build/tests app/src/main/java/dev/voiceflow/local/Command.java tests/CommandTest.java
-java -ea -cp build/tests dev.voiceflow.local.CommandTest
+bash tests/check.sh
 ```
+
+## How we test releases
+
+[See the 0.2.0 test results and screenshots](docs/verification/README.md).
+
+The [Android workflow](.github/workflows/android.yml) builds the source and checks draft creation, review, cancellation and saving on an Android 15 emulator.
+
+The [signed upgrade workflow](.github/workflows/release-test.yml) runs on a disposable Android 10 emulator. It downloads both signed APKs, checks their SHA-256 hashes and installs the update over a saved v0.1.0 routine. A separate [test app](tests/camera) supplies a fixed speech transcript and a four-color camera image. The receiver checks the shared caption, JPEG format, dimensions and grayscale pixels. These test activities are excluded from the production APK. This test covers Android handoffs. Real speech accuracy, physical cameras and third-party posting need device-specific checks.
 
 ## Contribute
 
