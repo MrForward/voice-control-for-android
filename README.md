@@ -1,12 +1,16 @@
 # Voice Control for Android
 
-Control your phone with voice commands or text. Open apps, set timers, search the web and turn a group selfie into a shareable draft. Save an effect and caption once, then reuse them on a new photo.
+![Give everyone sunglasses. A voice command to edit a group photo.](docs/voice-control.svg)
+
+**[Download the Android APK](https://github.com/MrForward/voice-control-for-android/releases/download/v0.1.0/Voice-Control-for-Android-0.1.0.apk)** · [Release notes and checksum](https://github.com/MrForward/voice-control-for-android/releases/tag/v0.1.0) · [Build it yourself](#build-from-source)
+
+An open-source Android voice assistant for everyday phone shortcuts. Open an app, start a timer or turn a group selfie into a shareable draft. Save your favorite edit as a voice command and run it again with a different photo.
 
 **Android 9+ · No API key · No account · No Accessibility Service · Apache 2.0**
 
 ## Try a command
 
-Tap **Speak**, check the transcript and tap **Run**. You can also type a command and press Enter.
+Install the signed APK on a phone running Android 9 or newer. Tap **Speak**, check the transcript and tap **Run**. Or type a command and tap **Run**. Try `Draft a post about DevFest` first. It works without a photo or a speech provider.
 
 | Say or type | What happens |
 | --- | --- |
@@ -19,6 +23,12 @@ Tap **Speak**, check the transcript and tap **Run**. You can also type a command
 | Draft a post about DevFest | Fills an editable caption from a template |
 | Post it on LinkedIn | Opens review. You choose the destination and finish posting |
 
+<p align="center">
+  <img src="docs/home.png" width="29%" alt="Home screen with speech and typing controls">
+  <img src="docs/draft.png" width="29%" alt="Draft a post about devfest fills the caption">
+  <img src="docs/review.png" width="29%" alt="Review with Copy text, Cancel and Choose app">
+</p>
+
 ## Make a reusable photo routine
 
 1. Choose a bright, front-facing photo and tap **Glasses**.
@@ -28,9 +38,12 @@ Tap **Speak**, check the transcript and tap **Run**. You can also type a command
 
 A routine stores the effect and caption, never the previous image or approval. Tap a saved routine to delete it.
 
-## Boundaries
+## Can I control my phone entirely by voice?
 
-This is an early English command assistant. It uses deterministic rules, one command at a time. It cannot navigate arbitrary apps, tag accounts, listen continuously or publish automatically. Stop discards pending in-app work. It cannot recall a handoff to another app. Android’s face detector can miss people or misplace effects. Use Original to undo.
+You still tap to start speech recognition, confirm the transcript and finish actions in other apps. The photo routine saves repeated editing steps. Each run starts with a new picture and ends with your review.
+
+
+This preview recognizes one English command at a time using local rules. It cannot navigate arbitrary apps, tag accounts, listen continuously or publish automatically. Stop discards pending in-app work. It cannot recall a handoff to another app. Android’s face detector can miss people or misplace effects. Use Original to undo.
 
 ## Privacy
 
@@ -58,6 +71,8 @@ java -ea -cp build/tests dev.voiceflow.local.CommandTest
 
 ## Contribute
 
-Found a phrase the assistant missed? [Open an issue](https://github.com/MrForward/voice-control-for-android/issues/new) with the phrase, expected action, actual result and Android version. Leave out private photos and personal data. For a pull request, add a matching command test and a negative example. We especially welcome device compatibility reports and multilingual command sets.
+If you keep a routine on your phone, star the repo and [tell us what to automate next](https://github.com/MrForward/voice-control-for-android/issues/new?template=command.yml).
+
+Found a phrase the assistant missed? [Open an issue](https://github.com/MrForward/voice-control-for-android/issues/new/choose) with the phrase, expected action, actual result and Android version. Leave out private photos and personal data. For a pull request, add a matching command test and a negative example. We especially welcome device compatibility reports and multilingual command sets.
 
 Inspired by the [Dandroid demo](https://x.com/NandySomdipto/status/2134939482931769781). Independent implementation under [Apache 2.0](LICENSE).

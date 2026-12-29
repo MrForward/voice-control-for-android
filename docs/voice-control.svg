@@ -1,0 +1,46 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+  <title>Voice Control for Android. Say “Give everyone sunglasses” to edit a group photo on your phone.</title>
+  <defs>
+    <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#ffc875"/><stop offset="1" stop-color="#fa8867"/></linearGradient>
+    <clipPath id="crop"><rect x="0" y="0" width="398" height="300" rx="25"/></clipPath>
+    <g id="specs" fill="#142321">
+      <path d="M-53 -8H53V-1L49 1Q47 23 27 23Q10 23 5 4H-5Q-9 23-27 23Q-47 23-49 1L-53-1Z"/>
+      <path d="M-38 10L-28 0M19 10L29 0" stroke="#61817a" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1200" height="420" rx="32" fill="#101918"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <path d="M70 75V87M82 64V96M94 71V106M106 61V96M118 74V87" stroke="#c1f77a" stroke-linecap="round" stroke-width="7"/>
+    <text x="146" y="91" fill="#c1f77a" font-weight="bold" font-size="23" letter-spacing="3">VOICE CONTROL FOR ANDROID</text>
+    <text x="62" y="199" font-size="68" font-weight="bold" letter-spacing="-3" fill="#f4f8f4">“Give everyone</text>
+    <text x="87" y="275" font-size="68" font-weight="bold" letter-spacing="-3" fill="#c1f77a">sunglasses.”</text>
+    <text x="68" y="356" fill="#bad0c8" font-size="26">Local photo edits. Reusable voice shortcuts.</text>
+  </g>
+  <g transform="translate(714 61) rotate(4 199 150)">
+    <rect x="-10" y="-10" width="418" height="320" rx="32" fill="#f4f8f4"/>
+    <g clip-path="url(#crop)">
+      <rect width="398" height="300" fill="url(#sky)"/>
+      <circle cx="327" cy="58" r="56" fill="#ffea9a"/>
+      <path d="M0 165Q100 77 225 161T398 126V300H0" fill="#dc674f"/>
+      <g transform="translate(80 159) rotate(-13)">
+        <path d="M-112 193Q-100 59 0 60T112 193" fill="#6258c6"/>
+        <path d="M-74 75Q-99 -98 0 -95T74 75Z" fill="#38252a"/>
+        <rect x="-57" y="-68" width="114" height="143" rx="55" fill="#ae5d37"/>
+        <path d="M-60 -6Q-13 -33 0 -55Q15 -27 60 -15Q45 -96 0 -85T-60 -6" fill="#38252a"/>
+        <use xlink:href="#specs"/><path d="M-16 38Q0 68 19 36Z" fill="#fffcdb"/>
+      </g>
+      <g transform="translate(311 141) rotate(11)">
+        <path d="M-110 200Q-100 57 0 61T130 193" fill="#237c64"/>
+        <rect x="-56" y="-69" width="112" height="143" rx="54" fill="#ffbb83"/>
+        <g fill="#ae4025"><circle cx="-42" cy="-49" r="29"/><circle cy="-67" r="36"/><circle cx="40" cy="-49" r="31"/></g>
+        <use xlink:href="#specs"/><path d="M-16 37Q0 69 19 37Z" fill="white"/>
+      </g>
+      <g transform="translate(201 198) scale(1.16)">
+        <path d="M-108 174Q-94 54 0 56T108 174" fill="#c1f77a"/>
+        <rect x="-58" y="-69" width="116" height="138" rx="54" fill="#df8658"/>
+        <path d="M-58 -9Q-77 -76-20 -77Q0 -100 57 -73L68 -90Q80 -24 5 -34L-46 -39Z" fill="#202e3a"/>
+        <use xlink:href="#specs"/><path d="M-22 36Q0 73 22 36Z" fill="white"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+name: Report a problem
+description: A command, photo edit or handoff behaved unexpectedly.
+title: "Bug — "
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Phone, Android version and app version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the transcript or typed phrase. Omit private images, names, locations and account details.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

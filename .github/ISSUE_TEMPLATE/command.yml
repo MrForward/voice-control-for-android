@@ -1,0 +1,24 @@
+name: Suggest a voice command
+description: What would you like to tell your phone?
+title: "Command request — "
+body:
+  - type: textarea
+    id: phrase
+    attributes:
+      label: What would you say?
+      description: Use an everyday phrase. Replace private details with examples.
+      placeholder: "Remind me to water the plants in an hour."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should happen?
+      description: Describe the expected result and where your phone should ask for confirmation.
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language and region
+      placeholder: English (India)
